@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TS-UNB demo · Z&amp;C IoT Solutions</title>
+<meta name="description" content="Interactive 3D simulation of a mioty network: follow a message from the end point through base station, service center and application center to the IoT platform.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#0d1730,#eef3ff);--soft:light-dark(#4a5873,#a9b8d6);--line:light-dark(#d5dff2,#24355c);--stage:light-dark(#0852d4,#06286a);--bench:light-dark(#2a6eee,#0c3d9c);--mat:light-dark(#1a5fe2,#093285);--shade:#00195a77;--on:#fff;--pk:#ffb61a;--onpk:#1d1a14;--lost:#ff6257;--blue:light-dark(#0852d4,#8fb4ff);--onblue:light-dark(#fff,#0b1840);--red:light-dark(#c01825,#ff8d86);--tint:light-dark(#eaf1ff,#14264d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,select{font:600 15px/1.2 Archivo,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code,.hex{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
+.stage{position:relative;background:var(--stage);overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage svg:active{cursor:grabbing}.stage :focus-visible{outline-color:#fff}
+.logo{position:absolute;left:16px;top:14px;background:#fff;border-radius:8px;padding:4px 6px;line-height:0}.logo img{width:clamp(118px,12vw,160px);height:auto}
+.stage h1{position:absolute;left:20px;top:calc(clamp(118px,12vw,160px)*.337 + 34px);font-size:clamp(24px,3vw,36px);line-height:1.05;font-weight:750;color:var(--on);pointer-events:none}
+.stage h1 small{display:block;font-size:14px;line-height:1.4;font-weight:400;margin-top:6px}
+.tools{position:absolute;right:12px;top:12px;display:grid;gap:6px}.tools button{width:44px;padding:0;font-size:20px}
+.views{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+#tip{position:absolute;max-width:290px;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.4;pointer-events:none;box-shadow:0 6px 22px #0004}
+#tip b{display:block;font-size:16px;margin-bottom:3px}#tip span{display:block;color:var(--soft);margin-top:4px}
+.steps{display:flex;overflow-x:auto;border-top:1px solid var(--line);background:var(--bg)}
+.steps button{flex:1 0 auto;border:0;border-radius:0;min-height:52px;padding:0 12px;border-top:4px solid var(--line);font-size:14px;outline-offset:-4px}
+.steps button.done{border-top-color:var(--ink)}.steps button[aria-current]{border-top-color:var(--blue);color:var(--blue)}
+.panel{overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.act{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 20px;display:flex;gap:8px;border-bottom:1px solid var(--line)}.act .go{flex:1}
+@media(max-width:900px){.app{display:block;height:auto}.left{display:block;height:auto}.stage{height:min(56vh,480px)}.panel{border:0;overflow:visible}.act{bottom:0}}
+@media(max-width:560px){.stage h1 small{max-width:230px}.views button{padding:0 10px;font-size:14px}}
+</style>
+<div class="app">
+<div class="left">
+<main class="stage" id="stage">
+<svg id="svg" role="img" aria-label="3D bench with a room sensor, a base station, a router, a mioty service center, a mioty application center and an IoT platform on a laptop"></svg>
+<a class="logo" href="/en/" title="Back to the Z&amp;C website"><img alt="Z&amp;C IoT Solutions" width="386" height="130" src="data:image/png;base64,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"></a>
+<h1>TS-UNB demo<small>Simulation. Drag to turn, scroll or pinch to zoom, point at a part.</small></h1>
+<div class="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Reset view">⟲</button></div>
+<div class="views"><button data-v="all">All</button><button data-v="sensor">End point</button><button data-v="gw">Base station</button><button data-v="be">Backend</button><button id="open" aria-pressed="false">Open housings</button></div>
+<div id="tip" hidden></div>
+</main>
+<nav class="steps" id="steps" aria-label="Demo steps"></nav>
+</div>
+<style>
+.sec{padding:20px;border-bottom:1px solid var(--line)}.sec h2{font-size:24px;line-height:1.15;font-weight:750;margin-bottom:8px}.sec h3{font-size:16px;margin:18px 0 6px}
+.sec p+p{margin-top:8px}.note{font-size:14px;color:var(--soft);margin-top:10px}
+.bytes{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:6px}.bytes div{font-size:13px;color:var(--soft)}
+.hex{display:flex;flex-wrap:wrap;gap:2px;font-size:14px;color:var(--ink);margin-bottom:2px}.hex i{font-style:normal;background:var(--tint);padding:3px 5px;border-radius:3px}.hex.enc i{background:var(--blue);color:var(--onblue)}.hex.sig i{background:var(--ink);color:var(--bg)}
+pre{margin:8px 0 0;background:var(--tint);border-radius:8px;padding:12px;overflow-x:auto;font:500 13px/1.5 "JetBrains Mono",ui-monospace,monospace}pre mark{background:var(--blue);color:var(--onblue);border-radius:3px;padding:1px 3px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:12px}.nums div{font-size:14px;color:var(--soft)}.nums b{display:block;font-size:30px;line-height:1.1;color:var(--ink);font-weight:750}
+.bad{color:var(--red);font-weight:600}
+#plot{width:100%;height:150px;display:block;margin-top:10px;background:var(--tint);border-radius:8px}
+.f{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin-top:10px;font-size:15px}.f output{font-weight:600}.f input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--blue)}.f select{grid-column:1/-1;margin-top:4px;font-size:16px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}details li{margin:6px 0;font-size:14px}details ul{padding-left:18px;margin:0}a{color:var(--blue)}
+.parts{display:flex;flex-wrap:wrap;gap:6px}.parts button{font-size:14px;font-weight:400;padding:0 10px}
+</style>
+<aside class="panel">
+<div class="act"><button id="back">Back</button><button class="go" id="send">Send data</button><button id="next">Next</button></div>
+<section class="sec" id="info" aria-live="polite"></section>
+<style>
+#arch{list-style:none;margin:12px 0 0;padding:0}#arch li button{display:block;width:100%;text-align:left;font-weight:400;padding:10px 12px;line-height:1.4;background:var(--tint);border-color:transparent}
+#arch b{display:block;font-size:16px}#arch small{display:block;font-size:14px;color:var(--soft);margin-top:4px}#arch li button:hover{border-color:var(--ink)}
+#arch li.on button{background:var(--blue);color:var(--onblue)}#arch li.on small{color:inherit}
+#arch p{font-size:14px;padding:6px 12px 6px 24px;margin-left:22px;border-left:3px dashed var(--blue)}#arch p b{display:inline;font-size:14px}
+</style>
+<section class="sec"><h2>mioty architecture</h2><p class="note" style="margin:0">The highlighted part is working in the current step. Select a part to go there.</p><ul id="arch"></ul></section>
+<section class="sec"><h2>Change the simulation</h2><p class="note" style="margin:0">Changes apply to the next message. All values are samples.</p><div id="form"></div>
+<p class="note" id="est"></p></section>
+<section class="sec"><details><summary>All hardware parts</summary><div class="parts" id="parts"></div></details>
+<details><summary>What is real and what is simplified</summary><ul>
+<li>The AES-128 encryption and the signature are really calculated here, with demo keys. The nonce layout is simplified, and one demo network key stands in for the session key.</li>
+<li>Payload bytes follow a published room sensor format. Your own sensor may use another one, described by its blueprint.</li>
+<li>RSSI and SNR come from a simple path-loss model, not from measurements. The model accepts a message when at least 12 of 24 sub-packets survive.</li>
+<li>Devices are simplified drawings. Positions of inside parts are illustrative.</li>
+<li>Waiting times are shortened. The real gateway needs about two minutes to connect.</li>
+<li>Teaching page by Z&amp;C IoT Solutions. It is not connected to any real device or network.</li></ul></details>
+<details><summary>Sources</summary><ul>
+<li><a href="https://developers.mioty-alliance.com/wp-content/uploads/2025/01/BSSCI_specification_v1.0.0_rev1.pdf">mioty alliance: BSSCI 1.0.0</a></li>
+<li><a href="https://developers.mioty-alliance.com/wp-content/uploads/2023/10/Mioty-Mac_and_Higher_Layers_final.pdf">mioty alliance: MAC and higher layers</a></li>
+<li><a href="https://developers.mioty-alliance.com/explore/">mioty alliance: architecture</a></li>
+<li><a href="https://developers.mioty-alliance.com/wp-content/uploads/2023/07/Backend_Architecture.pdf">Fraunhofer IIS: backend architecture</a></li>
+</ul></details></section>
+</aside></div>
+<script id="aes">
+/* AES-128, CTR and CMAC. Pure functions. */
+const AES=(()=>{
+const S=[],x2=a=>(a<<1^(a&128?0x11b:0))&255;
+{let p=1,q=1;do{p=p^x2(p);q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&128)q^=9;const r=n=>(q<<n|q>>8-n)&255;S[p]=q^r(1)^r(2)^r(3)^r(4)^99}while(p!==1);S[0]=99}
+const expand=k=>{const w=[...k];let rc=1;for(let i=16;i<176;i+=4){let t=w.slice(i-4,i);if(i%16===0){t=[S[t[1]]^rc,S[t[2]],S[t[3]],S[t[0]]];rc=x2(rc)}for(let j=0;j<4;j++)w[i+j]=w[i-16+j]^t[j]}return w};
+const block=(key,b)=>{const w=expand(key);let s=b.map((v,i)=>v^w[i]);for(let r=1;r<=10;r++){s=s.map(v=>S[v]);s=s.map((_,i)=>s[(i+4*(i%4))%16]);if(r<10){const o=[];for(let c=0;c<16;c+=4){const a=s.slice(c,c+4),t=a[0]^a[1]^a[2]^a[3];for(let j=0;j<4;j++)o[c+j]=a[j]^t^x2(a[j]^a[(j+1)%4])}s=o}s=s.map((v,i)=>v^w[r*16+i])}return s};
+const ctr=(key,nonce,d)=>{const out=[];for(let i=0;i<d.length;i+=16){const n=[...nonce];n[15]=i/16;const k=block(key,n);d.slice(i,i+16).forEach((v,j)=>out.push(v^k[j]))}return out};
+const dbl=b=>{const o=b.map((v,i)=>(v<<1|(b[i+1]||0)>>7)&255);if(b[0]&128)o[15]^=0x87;return o};
+const cmac=(key,m)=>{const k1=dbl(block(key,Array(16).fill(0))),k2=dbl(k1),n=Math.max(1,Math.ceil(m.length/16)),full=m.length&&m.length%16===0;let x=Array(16).fill(0);for(let i=0;i<n;i++){let b=m.slice(i*16,i*16+16);if(i===n-1){if(!full){b.push(128);while(b.length<16)b.push(0)}b=b.map((v,j)=>v^(full?k1:k2)[j])}x=block(key,x.map((v,j)=>v^b[j]))}return x};
+return{block,ctr,cmac}})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),svg=$('svg'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
+
+/* ---------- hardware facts ---------- */
+const P={
+s_case:['Sensor housing','White plastic room sensor, 86 × 86 × 26 mm, wall mounted.','Measures temperature, humidity and, in the CO₂ version, CO₂.'],
+s_tab:['Battery tab','Pull it out in the direction of the arrow. The sensor then starts the joining procedure.'],
+s_bat:['Battery','3.6 V lithium (LiSOCl₂), AA size. Up to 10 years of life, depending on settings.'],
+s_co2:['CO₂ sensor','Infrared (NDIR) measurement. Fitted in the CO₂ versions only.'],
+s_rht:['Temperature and humidity sensor','Resolution 0.01 °C, typically ±0.2 °C accurate. Humidity is sent in 0.5 % steps.'],
+s_mcu:['Radio and controller','868 MHz mioty end point. It encrypts the data and splits the telegram.','The chip is not named on the public product page.'],
+s_ant:['Integrated antenna','Built into the housing. Range can be more than 15 km in line of sight.'],
+s_pcb:['Sensor board','Carries the sensors, radio and battery holder.'],
+g_case:['Base station housing','ABS plastic, 110 × 129 × 33 mm, about 175 g, IP41 for indoor use.','This is the mioty base station: it receives, checks and decrypts the telegrams.'],
+g_ant:['868 MHz antenna','Screw it on before you connect power.'],
+g_pwr:['PWR light','Solid: the gateway has power.'],
+g_lnk:['Radio light','Solid: the radio service is connected.'],
+g_rst:['Reset button','Press and release to restart. Also used for firmware update and factory reset.'],
+g_usbp:['USB power input','5 V DC, up to 12 W.'],
+g_usb:['USB port','For extra devices, 500 mA at most.'],
+g_eth:['Ethernet port','Connects to the internet. Can also carry power (PoE) in some versions.'],
+g_pcb:['Main board','Runs Linux. Handles the network connection, not the radio decoding.'],
+g_card:['mioty radio card','The full mioty base station on a Mini PCIe card, 62.5 × 30 mm. Quad-core A53 processor.','Sensitivity down to −136 dBm. Up to 3.5 million telegrams a day. Decodes telegrams and measures RSSI and SNR.'],
+g_slot:['Free Mini PCIe slot','Can hold an LTE card.'],
+psu:['USB power supply','Part of the kit. Powers the gateway with 5 V.'],
+router:['Your router','Any network port with internet access. The gateway opens the connection itself, so no incoming port is needed.'],
+p_sc:['mioty service center','Manages the network: base stations, end points, network keys and downlink planning. Removes duplicate messages.','There is one service center per network.'],
+p_ac:['mioty application center','Manages your end points, holds the application key and decodes the payload, optionally with a blueprint.','A network can have several, for example one per customer.'],
+lap:['IoT platform','Stores and shows the data, sends alarms and connects other systems. It receives the decoded values, for example by MQTT. This screen is a simplified drawing.'],
+l_radio:['mioty radio link','Telegram splitting (TS-UNB) at 868 MHz in Europe. One telegram goes out as 24 or more short bursts.'],
+l_bssci:['BSSCI','Base Station Service Center Interface. A lasting TLS connection with MessagePack messages.','The base station opens it, so it also works behind a normal router.'],
+l_scaci:['SCACI','Service Center Application Center Interface. Also runs over TLS. The application center opens it.'],
+l_app:['Link to the IoT platform','Passes the decoded values on, for example by MQTT.']};
+
+/* ---------- simulation ---------- */
+const sim={temp:22.5,hum:46,co2:780,dist:900,env:'city',intf:15,app:true};
+const ENV={los:['Free line of sight',2,0],in:['Inside a building',3,0],deep:['Basement, deep indoor',3,25],city:['Dense city',3.6,0]};
+const NWK=[0x2b,0x7e,0x15,0x16,0x28,0xae,0xd2,0xa6,0xab,0xf7,0x15,0x88,0x09,0xcf,0x4f,0x3c],APP=[0x60,0x3d,0xeb,0x10,0x15,0xca,0x71,0xbe,0x2b,0x73,0xae,0xf0,0x85,0x7d,0x77,0x81];
+const EUI=[0x70,0xb3,0xd5,0,0,0,0x1a,0x2b],BS='70-B3-D5-00-00-00-BE-01',SHORT=[0x1a,0x2b],NOISE=-137;
+const hx=a=>a.map(v=>v.toString(16).padStart(2,'0').toUpperCase()),pl=()=>{const[,n,x]=ENV[sim.env];return 14-31.2-10*n*Math.log10(sim.dist)-x};
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+let msg=null,cnt=41;const hist=[];
+const nonce=(c,k)=>[...EUI,c>>16&255,c>>8&255,c&255,k,0,0,0,0];
+function newMsg(){
+ cnt++;const t=Math.round(sim.temp*100),h=Math.round(sim.hum*2),m={cnt,temp:t/100,hum:h/2,co2:+sim.co2,app:sim.app};
+ m.plain=[3,1,t&255,t>>8&255,h,3,2,m.co2&255,m.co2>>8];
+ m.user=m.app?AES.ctr(APP,nonce(cnt,2),m.plain):m.plain;
+ m.enc=AES.ctr(NWK,nonce(cnt,1),[0,...m.user]);
+ m.head=[0x10,...SHORT,cnt>>16&255,cnt>>8&255,cnt&255];
+ m.sig=AES.cmac(NWK,[...m.head,...m.enc]).slice(0,4);
+ m.net=AES.ctr(NWK,nonce(cnt,1),m.enc).slice(1);
+ m.out=m.app?AES.ctr(APP,nonce(cnt,2),m.net):m.net;
+ const base=pl();m.sub=[...Array(24)].map((_,i)=>{const r=base+gauss()*2.5,hit=Math.random()*100<sim.intf,s=r-NOISE;return{t:(i+.15+Math.random()*.6)/24,f:Math.floor(Math.random()*25),r,s,ok:!hit&&s>-1,hit}});
+ const g=m.sub.filter(s=>s.ok),av=k=>g.reduce((a,s)=>a+s[k],0)/(g.length||1);
+ m.n=g.length;m.ok=m.n>=12;m.rssi=+av('r').toFixed(1);m.snr=+av('s').toFixed(1);m.time=new Date();m.saved=false;msg=m}
+
+/* ---------- steps ---------- */
+const row=(a,l,c='')=>`<div><span class="hex ${c}">${hx(a).map(v=>`<i>${v}</i>`).join('')}</span>${l}</div>`;
+const lost=()=>`<p class="bad">No message arrived. Only ${msg.n} of 24 sub-packets survived, and this model needs 12.</p><p>Lower the interference or the distance, then send again.</p>`;
+const ST=[
+['Base station','gw',5200,()=>`<h2>Prepare the base station</h2><p>Screw on the antenna, plug in Ethernet, then USB power. Wait about two minutes in real life.</p><p>The gateway opens a secure TLS BSSCI connection to the service center. It does this itself, so no incoming port is needed.</p>`],
+['Register','be',4200,()=>`<h2>Register the end point</h2><p>You enter the end point in the application center. It sends the EUI and the network key to the service center over SCACI.</p><p>The application key stays in the application center.</p><h3>End point identity (demo values)</h3><div class="bytes">${row(EUI,'EUI, the unique device number')}${row(SHORT,'Short address used on air')}${row(NWK,'Network key, 128 bit','enc')}${sim.app?row(APP,'Application key, 128 bit','sig'):''}</div><p class="note">In a real demo, never show your keys on a shared screen.</p>`],
+['Attach','join',6500,()=>`<h2>Attach the end point</h2><p>Pull the battery tab. The end point starts joining the network and sends a signed attach request.</p><p>The base station forwards it. The service center checks the signature, creates the session key and gives it to the base station. The network key itself stays in the backend.</p><p class="note">The first real data can take 10 to 15 minutes. For your live demo, activate the sensor early.</p>`],
+['Measure','sensor',4200,()=>`<h2>Measure and pack the data</h2><p>The sensor packs its values into 9 bytes. Small messages save battery and airtime.</p><div class="nums"><div><b>${msg.temp.toFixed(2)} °C</b>temperature</div><div><b>${msg.hum} %</b>humidity</div><div><b>${msg.co2} ppm</b>CO₂</div></div><h3>Plain payload</h3><div class="bytes">${row(msg.plain.slice(0,2),'length, type 1')}${row(msg.plain.slice(2,4),'temperature')}${row(msg.plain.slice(4,5),'humidity')}${row(msg.plain.slice(5,7),'length, type 2')}${row(msg.plain.slice(7),'CO₂')}</div><p class="note">Low byte first: ${hx(msg.plain.slice(2,4)).join(' ')} means ${Math.round(msg.temp*100)} × 0.01 °C.</p>`],
+['Encrypt','sensor',5200,()=>`<h2>Encrypt and sign</h2><p>AES-128 in counter mode hides the payload. The packet counter changes the result every time, even for equal values.</p><h3>Before</h3><div class="bytes">${row(msg.plain,'readable payload')}</div>${msg.app?`<h3>After the application key</h3><div class="bytes">${row(msg.user,'only the application center can read it','enc')}</div>`:''}<h3>Complete radio frame, 20 bytes</h3><div class="bytes">${row(msg.head.slice(0,1),'header')}${row(msg.head.slice(1,3),'address')}${row(msg.head.slice(3),'counter '+msg.cnt)}${row(msg.enc,'format and payload, encrypted','enc')}${row(msg.sig,'signature','sig')}</div><p class="note">There is no RSSI or SNR in this frame. The sensor cannot know how well it will be received.</p>`],
+['Split and send','air',6500,()=>`<h2>Split into 24 sub-packets</h2><p>Error protection turns the 20 bytes into 576 bits. They go out as 24 short bursts of about 15 ms on changing frequencies.</p><svg id="plot"></svg><p class="note">Time runs left to right, frequency bottom to top. Blue bursts arrive, red bursts are lost.</p><p class="note">Each burst carries 24 data bits and 12 known pilot bits, which help the receiver find it.</p>`],
+['Receive','gw',5600,()=>`<h2>${msg.ok?'Rebuild and decrypt':'Message lost'}</h2>${msg.ok?`<p>The radio card found ${msg.n} of 24 sub-packets. That is enough to rebuild the whole telegram. The base station checks the signature and decrypts the network layer.</p><svg id="plot"></svg><p class="note">Measured strength of each sub-packet in dBm. Red ones were lost.</p><h3>Signature check passed, network layer removed</h3><div class="bytes">${row(msg.net,msg.app?'still hidden by the application key':'readable at the gateway',msg.app?'enc':'')}</div>`:lost()+'<svg id="plot"></svg>'}`],
+['Add RSSI and SNR','link',5200,()=>msg.ok?`<h2>The base station adds RSSI and SNR</h2><p>They are not part of the radio frame. The base station measures them, then writes them next to the data in a new BSSCI message to the service center.</p><div class="nums"><div><b>${msg.rssi.toFixed(1)} dBm</b>RSSI, signal strength</div><div><b>${msg.snr.toFixed(1)} dB</b>SNR, signal above noise</div></div><p class="note">SNR = RSSI − noise. Here: ${msg.rssi.toFixed(1)} − (${NOISE}) = ${msg.snr.toFixed(1)} dB.</p><pre>{ "command": "ulData",
+  "epEui": "${hx(EUI).join('-')}",
+  "packetCnt": ${msg.cnt},
+  <mark>"rssi": ${msg.rssi.toFixed(1)}</mark>,
+  <mark>"snr": ${msg.snr.toFixed(1)}</mark>,
+  "userData": [${msg.net.join(', ')}] }</pre><p class="note">Shortened. The real message is packed as MessagePack and sent over TLS. It can also list RSSI and SNR for every sub-packet.</p>`:`<h2>Nothing to forward</h2>${lost()}`],
+['Service center','be',5200,()=>msg.ok?`<h2>Service center: one clean message</h2><p>Several base stations can hear the same telegram. The service center keeps one copy and collects the RSSI and SNR of every base station.</p><p>It then passes the message to the right application center over SCACI.</p><h3>Payload at this point</h3><div class="bytes">${row(msg.net,msg.app?'the service center cannot read it':'readable, because there is no application key',msg.app?'enc':'')}</div><p class="note">It also plans downlinks: it chooses the base station that answers an end point, and when.</p>`:`<h2>Nothing to process</h2>${lost()}`],
+['Application center','app',5200,()=>msg.ok?`<h2>Application center: decode and deliver</h2><p>It ${msg.app?'decrypts the payload with the application key and then ':''}turns the bytes into values. A blueprint describes how to read them. The values go on to the IoT platform.</p><div class="bytes" style="margin-top:12px">${row(msg.out,'the same bytes the sensor started with')}</div><div class="nums"><div><b>${msg.temp.toFixed(2)} °C</b>temperature</div><div><b>${msg.hum} %</b>humidity</div><div><b>${msg.co2} ppm</b>CO₂</div></div><h3>Message for other systems (MQTT)</h3><pre>{ "cnt": ${msg.cnt},
+  "baseStations": [{
+    "bsEui": "${BS}",
+    <mark>"rssi": ${msg.rssi.toFixed(1)}</mark>, <mark>"snr": ${msg.snr.toFixed(1)}</mark> }],
+  "data": [${msg.out.join(', ')}] }</pre>`:`<h2>Nothing to display</h2>${lost()}`]];
+let step=0,t=0,play=false,auto=false,openAll=false,pend=null;
+const pr=i=>step>i?1:step===i?t:0;
+function show(){
+ $('info').innerHTML=ST[step][3]();$('back').disabled=!step;[...$('arch').children].forEach((l,i)=>l.classList.toggle('on',i===[1,3,2,0,0,0,1,1,2,3][step]));$('next').textContent=step===9?'Again':'Next';
+ [...$('steps').children].forEach((b,i)=>{b.className=i<step?'done':'';i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+ const c=$('steps').children[step],s=$('steps');s.scrollLeft=c.offsetLeft-s.offsetLeft-(s.clientWidth-c.clientWidth)/2;plot()}
+function go(i,a=false){
+ i=clamp(i,0,9);if(i===3||(i>3&&!msg))newMsg();
+ step=i;t=still?1:0;play=!still;auto=a;fly(ST[i][1]);show();if(still)finish();kick()}
+function finish(){
+ play=false;if(step===9&&msg.ok&&!msg.saved){msg.saved=true;hist.push(msg);if(hist.length>12)hist.shift()}
+ if(auto&&step<9&&!(step===6&&!msg.ok)){clearTimeout(pend);pend=setTimeout(()=>auto&&go(step+1,true),still?2500:500)}else auto=false;
+ $('send').textContent=auto?'Pause':'Send data'}
+function plot(){
+ const e=$('plot');if(!e||!msg)return;const w=e.clientWidth,h=150,bars=step===6;
+ e.innerHTML=msg.sub.map((s,i)=>{const x=10+(w-20)*(bars?i/24:s.t),on=bars||s.t<=t+.01,c=s.ok?'var(--blue)':'var(--red)';
+ const top=bars?clamp(h-12-(s.r+145)*1.15,8,h-14):h-16-s.f*5;
+ return on?`<rect x="${x}" y="${top}" width="${bars?(w-20)/24-3:Math.max(6,w/50)}" height="${bars?h-8-top:6}" rx="1" fill="${c}"><title>Sub-packet ${i+1}: ${s.r.toFixed(1)} dBm, SNR ${s.s.toFixed(1)} dB${s.ok?'':', lost'}</title></rect>`:''}).join('')}
+
+/* ---------- 3D engine ---------- */
+const V={all:{x:55,y:20,z:0,span:1090,yaw:-.28,pitch:.68},sensor:{x:-320,y:28,z:20,span:290,yaw:-.35,pitch:.72},gw:{x:-55,y:32,z:35,span:420,yaw:.3,pitch:.68},be:{x:170,y:40,z:-105,span:480,yaw:-.15,pitch:.6},app:{x:300,y:55,z:-10,span:640,yaw:-.18,pitch:.55},air:{x:-190,y:55,z:20,span:620,yaw:-.1,pitch:.42},link:{x:60,y:35,z:-20,span:680,yaw:-.15,pitch:.66},join:{x:-110,y:35,z:-20,span:860,yaw:-.2,pitch:.62}};
+const cam={...V.all};let want=null,W=800,H=600,F=1000,C,R,U,D,dist;
+const fly=v=>{want={...V[v]};if(still){Object.assign(cam,want);want=null}kick()};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+function setCam(){
+ F=1.7*Math.max(W,H);dist=cam.span*F/Math.min(W,H*1.45);const{yaw:y,pitch:p}=cam,c=Math.cos(p),s=Math.sin(p);
+ D=[-c*Math.sin(y),-s,-c*Math.cos(y)];C=[cam.x-D[0]*dist,cam.y-D[1]*dist,cam.z-D[2]*dist];R=[Math.cos(y),0,-Math.sin(y)];U=[-s*Math.sin(y),c,-s*Math.cos(y)]}
+const view=p=>{const q=sub(p,C);return[dot(q,R),dot(q,U),dot(q,D)]};
+const scr=v=>[W/2+v[0]*F/v[2],H/2-v[1]*F/v[2]];
+const pj=p=>{const v=view(p),z=Math.max(v[2],5);return[...scr([v[0],v[1],z]),F/z]};
+function poly(pts,fill,ex=''){
+ let v=pts.map(view);if(v.some(a=>a[2]<8)){const o=[];v.forEach((a,i)=>{const b=v[(i+1)%v.length];if(a[2]>=8)o.push(a);if((a[2]<8)!==(b[2]<8)){const k=(8-a[2])/(b[2]-a[2]);o.push(a.map((n,j)=>n+k*(b[j]-n)))}});v=o}
+ return v.length<3?'':`<path d="M${v.map(a=>scr(a).map(n=>n.toFixed(1)).join(' ')).join('L')}Z" fill="${fill}" ${ex}/>`}
+const L=[-.42,.8,.43];
+const tone=(h,n)=>{const b=.7+.32*Math.max(0,dot(n,L)),c=[1,3,5].map(i=>Math.min(255,parseInt(h.slice(i,i+2),16)*b|0));return`rgb(${c})`};
+const rr=(x0,z0,x1,z1,r)=>[[x1-r,z1-r,0],[x0+r,z1-r,1],[x0+r,z0+r,2],[x1-r,z0+r,3]].flatMap(([x,z,q])=>[0,1,2,3].map(i=>{const a=(q+i/3)*Math.PI/2;return[x+r*Math.cos(a),z+r*Math.sin(a)]}));
+const ring=(x,z,r,n=12)=>[...Array(n)].map((_,i)=>[x+r*Math.cos(i/n*6.283),z+r*Math.sin(i/n*6.283)]);
+/* text lying on a plane: origin, u = reading direction, v = up direction */
+function txt(s,o,u,v,size,fill,anchor='start',w=600){
+ const a=pj(o),b=pj(o.map((n,i)=>n+u[i])),c=pj(o.map((n,i)=>n+v[i]));if(a[2]>60)return'';
+ return`<text transform="matrix(${b[0]-a[0]} ${b[1]-a[1]} ${a[0]-c[0]} ${a[1]-c[1]} ${a[0]} ${a[1]})" font-size="${size}" font-weight="${w}" text-anchor="${anchor}" fill="${fill}">${s}</text>`}
+const solids=[];
+function solid(part,color,out,a0,a1,axis='y',decal,grp){
+ const m={y:(p,a)=>[p[0],a,p[1]],x:(p,a)=>[a,p[0],p[1]],z:(p,a)=>[p[0],p[1],a]}[axis];
+ const A=out.map(p=>m(p,a0)),B=out.map(p=>m(p,a1)),all=[...A,...B],ctr=[0,1,2].map(i=>all.reduce((s,p)=>s+p[i],0)/all.length);
+ const faces=[A,B,...A.map((p,i)=>{const j=(i+1)%A.length;return[p,A[j],B[j],B[i]]})].map(f=>{const e=sub(f[1],f[0]),g=sub(f[f.length>4?5:2],f[0]);let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);if(dot(n,sub(f[0],ctr))<0)n=n.map(v=>-v);return{f,n}});
+ const s={part,color,faces,decal,grp,o:[0,0,0],lo:[0,1,2].map(i=>Math.min(...all.map(p=>p[i]))),hi:[0,1,2].map(i=>Math.max(...all.map(p=>p[i])))};solids.push(s);return s}
+const box=(part,c,x0,y0,z0,x1,y1,z1,decal,grp)=>solid(part,c,[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y0,y1,'y',decal,grp);
+const X=[1,0,0],N=[0,0,-1],Y=[0,1,0];
+const add=(p,o)=>p.map((v,i)=>v+o[i]);
+
+/* ---------- the bench ---------- */
+const SX=-320,GX=-55;
+solid('s_case','#e9e9e6',rr(SX-43,-23,SX+43,63,12),0,5);
+box('s_pcb','#2f7a55',SX-37,5,-17,SX+37,7,57,null,'s');
+solid('s_bat','#7c9bc9',ring(17,44,7),SX-28,SX+22,'x',null,'s');
+box('s_co2','#c9a24a',SX-28,7,-6,SX-4,16,16,null,'s');
+box('s_rht','#f3f3f3',SX+22,7,-8,SX+30,10,0,null,'s');
+box('s_mcu','#30343b',SX+6,7,8,SX+24,10,26,null,'s');
+box('s_ant','#d8b15a',SX+6,7,-15,SX+34,8,-12,null,'s');
+const sLid=solid('s_case','#fbfbf9',rr(SX-43,-23,SX+43,63,12),5,26,'y',s=>txt('Sensor',add([SX-32,26.1,2],s.o),X,N,11,'#1d1a14','start',750)+[0,1,2,3,4].map(i=>poly([[SX+12+i*5,26.1,46],[SX+14+i*5,26.1,46],[SX+14+i*5,26.1,55],[SX+12+i*5,26.1,55]].map(p=>add(p,s.o)),'#b9b9b4')).join('')+txt('temp · hum · CO₂',add([SX-32,26.1,16],s.o),X,N,7,'#6b675d'),'lid');
+const tab=box('s_tab','#e8862e',SX+20,8,36,SX+66,9,48);
+solid('g_case','#e6e6e2',rr(GX-65,-50,GX+65,70,9),0,5);
+box('g_pcb','#2b6f8c',GX-46,5,-38,GX+46,7,56,null,'g');
+box('g_card','#23594a',GX-34,10,-26,GX+28,12,4,s=>txt('mioty',[GX-29,12.1,-6],X,N,8,'#fff'),'g');
+box('g_card','#aeb4ba',GX+2,12,-22,GX+18,15,-6,null,'g');
+box('g_slot','#d9d9d9',GX-34,7,12,GX-28,12,42,null,'g');
+box('g_pcb','#30343b',GX+2,7,16,GX+20,10,34,null,'g');
+const gLid=solid('g_case','#f8f8f6',rr(GX-55,-42,GX+55,63,8),5,33,'y',s=>txt('mioty',add([GX-42,33.1,-14],s.o),X,N,15,'#1d1a14','start',750)+txt('base station',add([GX-42,33.1,0],s.o),X,N,8,'#6b675d'),'lid');
+const led=(x,on)=>s=>{const p=pj(add([x,20.5,64.6],s.o));return`<circle cx="${p[0]}" cy="${p[1]}" r="${1.5*p[2]}" fill="${on()?'#19c22e':'#8b8b86'}"/>${on()?`<circle cx="${p[0]}" cy="${p[1]}" r="${3.6*p[2]}" fill="#19c22e55"/>`:''}`};
+const port=(k,c,x0,x1,y0,y1,d)=>box(k,c,x0,y0,63,x1,y1,64.5,d,'front');
+port('g_rst','#55595f',GX-32,GX-28,11,15);
+port('g_pwr','#e2e2dd',GX-24,GX-18,17,24,led(GX-21,()=>pr(0)>.66));
+port('g_lnk','#e2e2dd',GX-16,GX-10,17,24,led(GX-13,()=>pr(0)>.92));
+port('g_usbp','#4a4e55',GX-22,GX-12,9,14);port('g_usb','#4a4e55',GX-4,GX+10,9,16);port('g_eth','#4a4e55',GX+18,GX+36,8,24);
+const ant=[solid('g_ant','#c9a24a',ring(GX+47,20,4,8),16,22),solid('g_ant','#26282b',ring(GX+47,20,5.5,10),22,40),solid('g_ant','#33363a',ring(GX+47,20,4.5,10),40,150)];
+ant.forEach(a=>{a.fx=14;a.lo[0]+=0});
+const plugE=box('g_eth','#d8d8d4',GX+20,10,65,GX+34,22,86),plugU=box('g_usbp','#fafafa',GX-22,9,65,GX-12,14,82);
+box('psu','#fafafa',GX-95,0,130,GX-60,26,165);
+solid('router','#4a4e55',rr(105,60,180,110,8),0,16,'y',s=>[0,1,2].map(i=>{const p=pj([118+i*9,16.1,100]);return`<circle cx="${p[0]}" cy="${p[1]}" r="${1.6*p[2]}" fill="#9fe8a6"/>`}).join('')+txt('Router',[116,16.1,86],X,N,12,'#fff'));
+solid('p_sc','#12285f',rr(40,-190,150,-100,10),0,52,'y',null);
+solid('p_ac','#1d3f93',rr(180,-190,290,-100,10),0,52,'y',null);
+const slots=x=>[0,1,2].map(i=>poly([[x,10+i*6,-99.7],[x+94,10+i*6,-99.7],[x+94,12+i*6,-99.7],[x,12+i*6,-99.7]],'#ffffff44')).join('');
+solids[solids.length-2].decal=()=>slots(48)+txt('Service center',[48,35,-99.7],X,Y,13,'#fff')+txt('SC',[52,52.1,-125],X,N,42,'#fff','start',750);
+solids[solids.length-1].decal=()=>slots(188)+txt('Application center',[186,35,-99.7],X,Y,11.5,'#fff')+txt('AC',[192,52.1,-125],X,N,42,'#fff','start',750);
+const LX=85;
+solid('lap','#c9ccd0',rr(205+LX,60,425+LX,190,8),0,7,'y',()=>[0,1,2,3].map(r=>[...Array(12)].map((_,i)=>{const a=224+LX+i*15.5,z=84+r*13;return poly([[a,7.1,z],[a+12,7.1,z],[a+12,7.1,z+10],[a,7.1,z+10]],'#54585f')}).join('')).join('')+poly([[285+LX,7.1,146],[345+LX,7.1,146],[345+LX,7.1,180],[285+LX,7.1,180]],'#aeb2b7'));
+/* laptop screen, upright with a slight lean */
+const SC=(u,v)=>[207+LX+u,9+v*.97,57-v*.2],su=X,sv=[0,.97,-.2];
+const scrn=solid('lap','#33363b',[[205+LX,50],[425+LX,50],[425+LX,60],[205+LX,60]],7,8);
+scrn.hi[1]=165;scrn.lo[2]=22;
+scrn.custom=()=>{
+ const q=(a,b,c,d,f)=>poly([SC(a,b),SC(c,b),SC(c,d),SC(a,d)],f),m=hist[hist.length-1];
+ if(dot(sub(C,SC(0,0)),[0,.2,.97])<0)return q(-2,-2,218,154,'#8d9197');
+ let o=q(-2,-2,218,154,'#26282c')+q(4,5,212,148,'#fff')+q(4,130,212,148,'#0852d4')+txt('IoT platform · Room 1',SC(12,135),su,sv,10,'#fff');
+ if(!m)return o+txt('Waiting for the first message',SC(108,72),su,sv,11,'#625a4a','middle');
+ [['Temperature',m.temp.toFixed(1)+' °C'],['Humidity',m.hum+' %'],['CO₂',m.co2+' ppm']].forEach(([a,b],i)=>{o+=txt(a,SC(12+i*68,116),su,sv,8,'#625a4a')+txt(b,SC(12+i*68,99),su,sv,14,'#1d1a14','start',750)});
+ const lo=Math.min(...hist.map(h=>h.temp))-1,hi=Math.max(...hist.map(h=>h.temp))+1;
+ hist.forEach((h,i)=>{const x=12+i*16.2;o+=q(x,34,x+11,38+46*(h.temp-lo)/(hi-lo),i===hist.length-1?'#0852d4':'#b5cdf8')});
+ return o+txt(`RSSI ${m.rssi.toFixed(1)} dBm · SNR ${m.snr.toFixed(1)} dB · no. ${m.cnt}`,SC(12,16),su,sv,9.5,'#1d1a14')};
+
+/* cables: rebuilt each frame, one sortable piece per segment */
+const bez=(p,k)=>{const n=1-k;return[0,1,2].map(i=>n*n*n*p[0][i]+3*n*n*k*p[1][i]+3*n*k*k*p[2][i]+k*k*k*p[3][i])};
+function cable(part,c,w,p,out){let a=p[0];for(let i=1;i<=14;i++){const b=bez(p,i/14),A=a;out.push({part,lo:[0,1,2].map(j=>Math.min(A[j],b[j])),hi:[0,1,2].map(j=>Math.max(A[j],b[j])),o:[0,0,0],draw:()=>{const s=pj(A),e=pj(b);return`<path d="M${s[0]} ${s[1]}L${e[0]} ${e[1]}" stroke="${c}" stroke-width="${w*s[2]}" stroke-linecap="round"/>`}});a=b}}
+const ethP=()=>{const z=plugE.o[2];return[[GX+27,16,86+z],[GX+27,2,140+z],[60,2,150],[105,8,90]]};
+function hull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=(q)=>{const o=[];for(const c of q){while(o.length>1){const[a,b]=o.slice(-2);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;o.pop()}o.push(c)}o.pop();return o};return[...h(p),...h(p.reverse())]}
+const shadow=(out,h)=>poly(hull([...out,...out.map(([x,z])=>[x+h*.55,z-h*.5])]).map(([x,z])=>[x,0,z]),'var(--shade)');
+
+/* packets */
+const dotp=(p,r,c,ex='')=>{const q=pj(p);return`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${Math.max(2,r*q[2]).toFixed(1)}" fill="${c}" ${ex}/>`};
+const ANT=[GX+47,120,20],SEN=[SX,34,10];
+const arc=(a,b,h,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+h*4*k*(1-k),a[2]+(b[2]-a[2])*k];
+const lineArc=(a,b,h)=>{let d='';for(let i=0;i<=20;i++){const q=pj(arc(a,b,h,i/20));d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}return`<path d="${d}" fill="none" stroke="var(--on)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>`};
+const RT=[142,18,85],PS=[95,54,-120],AC=[235,54,-120],LS=[208+LX,162,28];
+function chip(p,s,c='var(--pk)',f='var(--onpk)'){const q=pj(p),w=s.length*8+20;return`<g transform="translate(${q[0]} ${q[1]})"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="6" fill="${c}"/><text text-anchor="middle" y="5" font-size="14" font-weight="600" fill="${f}">${s}</text></g>`}
+const LK=[['l_radio','mioty radio',SEN,ANT,100],['l_bssci','BSSCI',RT,PS,45],['l_scaci','SCACI',PS,AC,34],['l_app','MQTT',AC,LS,30]];
+function links(){
+ let o='';LK.forEach(([k,n,a,b,h],i)=>{if(!i||pr(0)>.9)o+=lineArc(a,b,h)});
+ if(cam.span>400&&W>520)LK.forEach(([k,n,a,b,h],i)=>{const p=arc(a,b,h,[.4,.42,.5,.5][i]),q=pj(p),w=n.length*7.6+18,on=hot===k;if(q[1]>60)o+=`<g data-p="${k}" transform="translate(${q[0]} ${q[1]})"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="${on?'var(--pk)':'#0a1c4a'}" stroke="#fff" stroke-width="1.5"/><text text-anchor="middle" y="4.5" font-size="13" font-weight="600" fill="${on?'var(--onpk)':'#fff'}">${n}</text></g>`});
+ return o}
+function fx(){
+ let o='';const mv=(a,b,h,x,y)=>arc(a,b,h,seg(t,x,y));
+ if(step===0&&t>.68&&t<1)o+=dotp(t<.8?bez(ethP(),seg(t,.68,.8)):mv(RT,PS,45,.8,.95),5,'var(--pk)');
+ if(step===1&&t<1)o+=chip(mv(AC,PS,34,.15,.85),'EUI + network key');
+ if(step===2&&t>.28&&t<1){if(t<.46)o+=chip(mv(SEN,ANT,60,.28,.46),'Attach');else if(t<.62)o+=chip(mv(RT,PS,45,.46,.62),'Attach');else if(t<.8)o+=chip(mv(PS,RT,45,.64,.8),'Session key');else o+=chip(mv(ANT,SEN,60,.8,1),'Accepted')}
+ if(step===3)[[[SX+26,10,-4],msg.temp.toFixed(1)+' °C'],[[SX-16,16,5],msg.co2+' ppm']].forEach(([p,v],i)=>{const k=seg(t,.25+i*.2,.6+i*.2);if(k>0)o+=chip([p[0],p[1]+14+k*22,p[2]],v)});
+ if(step===4){const k=seg(t,.3,.7);o+=chip([SX+15,52,17],hx(k>.5?msg.enc.slice(1,6):msg.plain.slice(0,5)).join(' '),k>.5?'var(--pk)':'#fff',k>.5?'var(--onpk)':'#0d1730')}
+ if(step===5)msg.sub.forEach(v=>{const k=(t-v.t*.8)/.2;if(k<=0||k>=1)return;const dead=!v.ok&&k>.5,p=arc(SEN,ANT,40+v.f*5,k);if(dead)p[1]-=(k-.5)*260;if(p[1]>0)o+=dotp(p,5,dead?'var(--lost)':'var(--pk)','stroke="#fff" stroke-width="1.5"')});
+ if(step===6&&t>.35)o+=chip([GX,60,-11],msg.ok?msg.n+' of 24 found':'Not enough parts',msg.ok?'var(--pk)':'#c01825',msg.ok?'var(--onpk)':'#fff');
+ if(step===7&&msg.ok&&t<1)o+=chip(t<.5?bez(ethP(),seg(t,.1,.5)):mv(RT,PS,45,.52,.95),'data + RSSI + SNR');
+ if(step===8&&msg.ok)o+=t<.45?chip([95,70+20*seg(t,0,.3),-120],'Duplicate check'):t<1?chip(mv(PS,AC,34,.5,.95),'1 clean message'):'';
+ if(step===9&&msg.ok&&t<.75)o+=t<.35?chip([235,70+20*seg(t,0,.25),-120],'Decrypt + decode'):chip(mv(AC,LS,30,.35,.72),msg.temp.toFixed(1)+' °C');
+ return o}
+const lab=(p,a,b)=>{const q=pj(p);if(q[0]<0||q[0]>W||q[1]<(q[0]<400?170:70))return'';const w=Math.max(a.length*8.2,b.length*7)+22;return`<g transform="translate(${clamp(q[0],w/2+6,W-w/2-6)} ${q[1]})" pointer-events="none"><rect x="${-w/2}" y="-42" width="${w}" height="42" rx="7" fill="var(--bg)"/><text text-anchor="middle" y="-24" font-size="15" font-weight="700" fill="var(--ink)">${a}</text><text text-anchor="middle" y="-9" font-size="13" fill="var(--soft)">${b}</text></g>`};
+
+let hot=null,liftS=0,liftG=0;
+function draw(){
+ setCam();
+ const a=seg(pr(0),0,.28);ant.forEach(s=>s.o[1]=70*(1-a));plugE.o[2]=55*(1-seg(pr(0),.3,.46));plugU.o[2]=55*(1-seg(pr(0),.48,.64));
+ const tb=seg(pr(2),0,.28);tab.o[0]=tb*60;tab.gone=tb>=1;
+ sLid.o[1]=liftS*85;gLid.o[1]=liftG*80;
+ const items=solids.filter(s=>!s.gone&&!(s.grp==='s'&&liftS<.02)&&!(s.grp==='g'&&liftG<.02));
+ cable('g_eth','#deded9',5,ethP(),items);const uz=plugU.o[2];cable('psu','#f4f4f1',3.4,[[GX-17,11,82+uz],[GX-17,1,130+uz],[GX-20,1,150],[GX-60,10,148]],items);
+ items.forEach(s=>{s.a=add(s.lo,s.o);s.b=add(s.hi,s.o);s.k=Math.hypot(...sub(s.a.map((v,i)=>(v+s.b[i])/2),C));s.d=0});
+ items.sort((p,q)=>q.k-p.k);
+ /* exact order for separated boxes: s is behind q if a plane between them has the camera on q's side */
+ const E=.01,behind=(s,q)=>{for(let i=0;i<3;i++){if(s.b[i]<=q.a[i]+E&&C[i]>=q.a[i])return 1;if(s.a[i]>=q.b[i]-E&&C[i]<=q.b[i])return 1}return 0};
+ const order=[],visit=s=>{if(s.d)return;s.d=1;for(const q of items)if(!q.d&&q!==s){const x=behind(q,s),y=behind(s,q);if(x&&!y||(!x&&!y&&q.b[1]<s.b[1]))visit(q)}order.push(s)};items.forEach(visit);
+ let h=poly([[-450,0,-225],[560,0,-225],[560,0,240],[-450,0,240]],'var(--bench)')+poly([[22,0,-212],[308,0,-212],[308,0,-52],[22,0,-52]],'var(--mat)')+
+  txt('End point',[SX-43,0,100],X,N,22,'var(--on)','start',750)+txt('Base station',[GX-28,0,215],X,N,22,'var(--on)','start',750)+txt('IoT platform',[205+LX,0,222],X,N,22,'var(--on)','start',750)+txt('mioty backend',[34,0,-60],X,N,22,'var(--on)','start',750)+
+  shadow(rr(SX-43,-23,SX+43,63,12),26+liftS*20)+shadow(rr(GX-65,-50,GX+65,70,9),33)+shadow(rr(105,60,180,110,8),16)+shadow(rr(40,-190,150,-100,10),52)+shadow(rr(180,-190,290,-100,10),52)+shadow([[290,40],[510,40],[510,190],[290,190]],10)+shadow([[GX-95,130],[GX-60,130],[GX-60,165],[GX-95,165]],26);
+ for(const s of order){
+  h+=`<g data-p="${s.part}"${hot===s.part?' class="hot"':''}>`;
+  if(s.draw)h+=s.draw();else if(s.custom)h+=s.custom();else{
+   for(const{f,n}of s.faces){const f0=s.o[0]||s.o[1]||s.o[2]?f.map(p=>add(p,s.o)):f;if(dot(n,sub(C,f0[0]))<=0)continue;const c=tone(hot===s.part?mix(s.color):s.color,n);h+=poly(f0,c,`stroke="${c}" stroke-width=".7"`)}
+   if(s.decal)h+=s.decal(s)}
+  h+='</g>'}
+ h+=links()+`<g pointer-events="none">${fx()}</g>`;
+ if(cam.span>450&&W>520)h+=lab([SX,62+liftS*70,10],'mioty end point','room sensor')+lab([GX-25,66+liftG*70,0],'mioty base station','gateway');
+ svg.innerHTML=h}
+const mix=h=>'#'+[1,3,5].map((i,j)=>Math.round(parseInt(h.slice(i,i+2),16)*.5+[255,190,60][j]*.5).toString(16).padStart(2,'0')).join('');
+
+/* ---------- loop ---------- */
+let run=false,last=0;
+function kick(){if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}}
+function tick(now){
+ const dt=Math.min(60,now-last);last=now;let busy=false;
+ if(play){busy=true;t=Math.min(1,t+dt/ST[step][2]);if(step===5)plot();if(t>=1)finish()}
+ if(want){busy=true;const k=still?1:1-Math.exp(-dt/260);let e=0;for(const i in want){const d=want[i]-cam[i];cam[i]+=d*k;e+=Math.abs(d)*(i==='yaw'||i==='pitch'?200:1)}if(e<.8){Object.assign(cam,want);want=null}}
+ const a=openAll||step===3||step===4||step===2&&t>.3?1:0,b=openAll||step===6?1:0,k=still?1:1-Math.exp(-dt/180);
+ if(Math.abs(a-liftS)+Math.abs(b-liftG)>.004){busy=true;liftS+=(a-liftS)*k;liftG+=(b-liftG)*k}else{liftS=a;liftG=b}
+ draw();if(busy)requestAnimationFrame(tick);else run=false}
+
+/* ---------- input ---------- */
+const tip=$('tip'),stage=$('stage');
+function hint(p,x,y){
+ if(hot!==p){hot=p;kick()}tip.hidden=!p;if(!p)return;const[a,b,c]=P[p];tip.innerHTML=`<b>${a}</b>${b}${c?`<span>${c}</span>`:''}`;
+ tip.style.left=clamp(x+16,8,Math.max(8,W-tip.offsetWidth-8))+'px';tip.style.top=(y+20+tip.offsetHeight>H?Math.max(8,y-tip.offsetHeight-14):y+20)+'px'}
+const ptr=new Map();let moved=0,pinch=0;
+const at=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pick=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-p]')?.dataset.p||null;
+const zoom=k=>{const s=want?.span??cam.span;want={...cam,...want,span:clamp(s*k,60,1700)};if(still){Object.assign(cam,want);want=null}kick()};
+const pan=(dx,dy)=>{const m=cam.span/Math.min(W,H*1.45);['x','y','z'].forEach((a,i)=>cam[a]-=(R[i]*dx-U[i]*dy)*m);cam.x=clamp(cam.x,-420,540);cam.y=clamp(cam.y,0,160);cam.z=clamp(cam.z,-200,220)};
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,at(e));moved=0;pinch=0});
+svg.addEventListener('pointermove',e=>{
+ const q=at(e),o=ptr.get(e.pointerId);if(!o){if(e.pointerType==='mouse')hint(pick(e),...q);return}
+ const dx=q[0]-o[0],dy=q[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);ptr.set(e.pointerId,q);if(moved<5)return;want=null;hint(null);
+ if(ptr.size>1){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.span=clamp(cam.span*pinch/d,60,1700);pinch=d;pan(dx/2,dy/2)}
+ else if(e.shiftKey||e.buttons===2)pan(dx,dy);else{cam.yaw-=dx*.007;cam.pitch=clamp(cam.pitch+dy*.006,.12,1.45)}kick()});
+const up=e=>{if(ptr.delete(e.pointerId)&&moved<5&&e.type==='pointerup')hint(pick(e),...at(e));pinch=0};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('pointerleave',e=>e.pointerType==='mouse'&&!ptr.size&&hint(null));
+svg.addEventListener('contextmenu',e=>e.preventDefault());
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-120,120)*.0022))},{passive:false});
+$('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1.4);$('home').onclick=()=>fly('all');
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{hint(null);fly(b.dataset.v)});
+$('open').onclick=e=>{openAll=!openAll;e.target.setAttribute('aria-pressed',openAll);kick()};
+const stop=()=>{auto=false;clearTimeout(pend);$('send').textContent='Send data'};
+$('back').onclick=()=>{stop();go(step-1)};$('next').onclick=()=>{stop();go(step===9?3:step+1)};
+$('send').onclick=()=>{if(auto){stop();play=false;return}clearTimeout(pend);const i=step<3?(step===0&&t===0?0:t<1?step:step+1):3;go(i,true);$('send').textContent='Pause'};
+$('steps').innerHTML=ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');$('steps').onclick=e=>{const i=e.target.dataset.i;if(i){stop();go(+i)}};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k={'+':()=>zoom(.8),'-':()=>zoom(1.25),ArrowRight:()=>$('next').click(),ArrowLeft:()=>$('back').click()}[e.key];if(k){e.preventDefault();k()}});
+$('parts').innerHTML=Object.entries(P).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+$('parts').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(/^(s|g)_/.test(k)&&!openAll)$('open').click();fly(k[0]==='s'?'sensor':/^g_|psu/.test(k)?'gw':k==='router'?'link':/^p_/.test(k)?'be':k==='lap'?'app':'all');hint(k,8,70);if(W===innerWidth)stage.scrollIntoView()};
+
+$('arch').innerHTML=[['End point','sensor','A room sensor in this demo. Measures, encrypts, signs and splits the telegram.','Holds: network key, application key','mioty radio','telegram splitting, 868 MHz'],['Base station','gw','An indoor gateway in this demo. Rebuilds the telegram, checks the signature, decrypts the network layer, adds RSSI and SNR.','Holds: session key','BSSCI','over TLS, opened by the base station'],['Service center','be','Manages base stations, network keys and downlinks. Removes duplicates. One per network.','Holds: network key, session key','SCACI','over TLS, opened by the application center'],['Application center','be','Manages end points, decrypts and decodes the payload with a blueprint. There can be several.','Holds: application key','MQTT or another interface','to the IoT platform'],['IoT platform','app','Stores and shows the values, sends alarms and connects other systems.','Holds: no mioty keys, only decoded data']].map(a=>`<li><button data-go="${a[1]}"><b>${a[0]}</b>${a[2]}<small>${a[3]}</small></button>${a[4]?`<p><b>${a[4]}</b>, ${a[5]}</p>`:''}</li>`).join('');
+$('arch').onclick=e=>{const b=e.target.closest('button');if(b){hint(null);fly(b.dataset.go);if(W===innerWidth)stage.scrollIntoView()}};
+
+/* ---------- form ---------- */
+const km=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
+const FL=[['temp','Temperature',-10,45,.5,v=>v+' °C'],['hum','Humidity',0,100,1,v=>v+' %'],['co2','CO₂',400,3000,10,v=>v+' ppm'],['dist','Distance to gateway',0,100,1,()=>km(sim.dist)],['intf','Sub-packets hit by interference',0,90,5,v=>v+' %']];
+const d2s=d=>Math.log(d/2)/Math.log(7500)*100,s2d=s=>2*Math.pow(7500,s/100);
+$('form').innerHTML=FL.map(([k,l,a,b,s])=>`<label class="f" for="f-${k}">${l}<output id="o-${k}"></output><input type="range" id="f-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('')+`<label class="f" for="f-env">Surroundings<span></span><select id="f-env">${Object.entries(ENV).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label><label class="ck" for="f-app"><input type="checkbox" id="f-app">Also encrypt with an application key</label>`;
+function form(){FL.forEach(([k,,,,,f])=>{$('f-'+k).value=k==='dist'?d2s(sim.dist):sim[k];$('o-'+k).textContent=f(sim[k])});$('f-env').value=sim.env;$('f-app').checked=sim.app;
+ const r=pl();$('est').textContent=`Expected signal: about ${r.toFixed(0)} dBm RSSI, ${(r-NOISE).toFixed(0)} dB SNR. The gateway's limit is about −136 dBm.`}
+$('form').addEventListener('input',e=>{const k=e.target.id.slice(2);sim[k]=k==='app'?e.target.checked:k==='env'?e.target.value:k==='dist'?s2d(+e.target.value):+e.target.value;form()});
+
+const size=new ResizeObserver(()=>{W=svg.clientWidth;H=svg.clientHeight;V.all.span=W<620?1000:1090;if(!step&&!t&&!ptr.size&&!want)Object.assign(cam,V.all);plot();kick()});size.observe(svg);
+const boot=d=>{if(d?.sim)Object.assign(sim,d.sim);form();if(d?.step){go(d.step)}else show();kick()};
+const hr=window.claude?.hot;hr?.snapshot?.(()=>({sim,step}));hr?.ready?hr.ready(boot):boot(hr?.data);
+}
+</script></body></html>
