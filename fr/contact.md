@@ -16,7 +16,7 @@ permalink: /fr/contact.html
     Parlons de votre projet, un appel gratuit de 15 minutes, en ligne,
     sans engagement.
   </p>
-<a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Appel%20gratuit%20de%2030%20minutes" style="margin-top:16px;">Réservez maintenant</a>
+<a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Appel%20gratuit%20de%2015%20minutes" style="margin-top:16px;">Réservez maintenant</a>
 </div>
     <ul class="contact-list" style="max-width:560px; margin-top:32px;">
       <li><span>Email</span><span>support@zc-iotsolutions.com</span></li>

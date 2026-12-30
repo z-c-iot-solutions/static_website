@@ -16,7 +16,7 @@ permalink: /en/contact.html
     Let's talk through your project: a free 15-minute call, online, no
     strings attached.
   </p>
-  <a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Free%2030-minute%20call" style="margin-top:16px;">Book now</a>
+  <a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Free%2015-minute%20call" style="margin-top:16px;">Book now</a>
 </div>
 
     <ul class="contact-list" style="max-width:560px; margin-top:32px;">
