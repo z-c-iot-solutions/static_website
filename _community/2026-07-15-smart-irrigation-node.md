@@ -1,4 +1,5 @@
 ---
+published: false
 title: "A solar-powered soil moisture node on mioty"
 author: "Jane Contributor"
 field: agriculture

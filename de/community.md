@@ -1,5 +1,5 @@
 ---
-title: Community-Arbeiten
+title: Community-Projekte
 lang: de
 permalink: /de/community.html
 published: false
@@ -7,13 +7,12 @@ published: false
 
 <div class="section">
   <div class="wrap">
-    <span class="eyebrow">Eingehende Übertragungen</span>
-    <h2>Community-Arbeiten</h2>
+    <span class="eyebrow">Neues aus dem Netz</span>
+    <h2>Projekte aus der Community</h2>
     <p class="lede">
-      Berichte, Projekte und Experimente aus der Community aus unterschiedlichen
-      Bereichen – Landwirtschaft, Industrie, Smart City, Umwelt und mehr.
-      Möchten Sie eigene Arbeiten teilen? Siehe
-      <a href="https://github.com/your-org/your-repo/blob/main/CONTRIBUTING.md">wie Sie einreichen können</a>.
+      Gebaut, getestet, geteilt: Projekte und Experimente aus Landwirtschaft,
+      Industrie, Smart City, Umwelt und mehr. Sie haben auch etwas gebaut?
+      <a href="https://github.com/your-org/your-repo/blob/main/CONTRIBUTING.md">So machen Sie mit</a>.
     </p>
 
     <div class="filter-bar">
@@ -30,7 +29,7 @@ published: false
       {% for post in posts %}
       <div class="node-entry" data-field="{{ post.field | slugify }}">
         <div class="node-meta">
-          <span class="id">KNOTEN</span><br>
+          <span class="id">PROJEKT</span><br>
           {{ post.date | date: "%Y-%m-%d" }}<br>
           {{ post.author }}
         </div>
@@ -44,7 +43,7 @@ published: false
       <div class="node-entry">
         <div class="node-meta"><span class="id">—</span></div>
         <div class="node-body">
-          <p>Noch keine Übertragungen. Teilen Sie als Erste oder Erster Ihre Arbeit.</p>
+          <p>Noch Funkstille. Machen Sie den Anfang und zeigen Sie Ihr Projekt!</p>
         </div>
       </div>
       {% endfor %}

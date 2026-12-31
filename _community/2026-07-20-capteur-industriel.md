@@ -1,4 +1,5 @@
 ---
+published: false
 title: "Surveillance vibratoire d'une pompe industrielle en LoRaWAN"
 author: "Jean Contributeur"
 field: industrial
