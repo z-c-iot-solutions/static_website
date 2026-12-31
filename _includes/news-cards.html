@@ -1,0 +1,25 @@
+{% comment %} Update cards from _data/news.yml. Optional parameter: limit {% endcomment %}
+{% assign lang = page.lang | default: "de" %}
+{% assign news = site.data.news | sort: "date" | reverse %}
+{% if include.limit %}{% assign news = news | where_exp: "n", "n.home != false" %}{% endif %}
+{% assign max = include.limit | default: 1000 %}
+<div class="grid-3 news-grid">
+  {% for n in news limit: max %}
+  {% case n.type %}
+    {% when "workshop" %}{% if lang == "fr" %}{% assign n_type = "Atelier" %}{% else %}{% assign n_type = "Workshop" %}{% endif %}
+    {% when "event" %}{% if lang == "fr" %}{% assign n_type = "Événement" %}{% else %}{% assign n_type = "Event" %}{% endif %}
+    {% when "video" %}{% if lang == "fr" %}{% assign n_type = "Vidéo" %}{% else %}{% assign n_type = "Video" %}{% endif %}
+    {% else %}{% if lang == "fr" %}{% assign n_type = "Actualité" %}{% else %}{% assign n_type = "News" %}{% endif %}
+  {% endcase %}
+  <article class="card news-card">
+    <p class="node-meta"><span class="id">{{ n_type }}</span> · {% if lang == "en" %}{{ n.date | date: "%B %-d, %Y" }}{% else %}{{ n.date | date: "%d.%m.%Y" }}{% endif %}</p>
+    {% if n.image %}<img src="{{ n.image | relative_url }}" alt="" loading="lazy">{% endif %}
+    <h3>{{ n.title[lang] | default: n.title.en | escape }}</h3>
+    <p>{{ n.text[lang] | default: n.text.en | escape }}</p>
+    <div class="news-links">
+      {% if n.url %}<a class="btn primary" href="{{ n.url | escape }}" target="_blank" rel="noopener">{% if lang == "de" %}Mehr dazu{% elsif lang == "fr" %}En savoir plus{% else %}Read more{% endif %}</a>{% endif %}
+      {% if n.video %}<a class="btn" href="{{ n.video | escape }}" target="_blank" rel="noopener">{% if lang == "de" %}Video ansehen{% elsif lang == "fr" %}Voir la vidéo{% else %}Watch the video{% endif %}</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>

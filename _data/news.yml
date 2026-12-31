@@ -1,0 +1,97 @@
+# Updates: workshops, talks, videos, events. Newest first automatically.
+# The home page shows the 3 newest; the news page shows all.
+# While this list is empty, the menu link and home page section stay hidden.
+# Copy the example, remove the "# " and fill it in.
+#
+# - date: 2026-12-30
+#   type: workshop          # workshop | event | video | news
+#   home: false             # optional: show on the news page only
+#   image: /assets/img/news/my-photo.jpg   # optional, landscape works best
+#   title:
+#     de: "..."
+#     en: "..."
+#     fr: "..."
+#   text:
+#     de: "..."
+#     en: "..."
+#     fr: "..."
+#   video: "https://www.youtube.com/watch?v=..."   # optional second link
+#   url: "https://www.linkedin.com/posts/..."
+
+- date: 2026-10-07
+  type: event
+  image: /assets/img/news/iot-sparks-2026.jpg
+  title:
+    de: "Auf der Bühne bei IoT Sparks 2026"
+    en: "On stage at IoT Sparks 2026"
+    fr: "Sur scène à IoT Sparks 2026"
+  text:
+    de: "In Valencia hat Ons Zerai Cangi, Co-Founder von Z&C, die Podiumsdiskussion „IIoT und KI: Chancen und Herausforderungen“ moderiert. Danke für die Einladung und die spannenden Gespräche!"
+    en: "In Valencia, our co-founder Ons Zerai Cangi moderated the panel discussion “IIoT and AI: Challenges and Opportunities”. Thank you for the invitation and the great conversations!"
+    fr: "À Valence, en Espagne, Ons Zerai Cangi, co-founder de Z&C, a animé la table ronde « IIoT et IA : défis et opportunités ». Merci pour l'invitation et les échanges passionnants !"
+  video: "https://www.youtube.com/watch?v=pKdIEhjUdPc"
+  url: "https://www.linkedin.com/posts/ons-zerai_iot-sparks-2026-a-rich-experience-that-activity-7540689907619508224-TG7H"
+
+- date: 2026-12-10
+  type: workshop
+  home: false
+  title:
+    de: "IoT-Seminar für Masterstudierende in Tunesien"
+    en: "IoT seminar for master's students in Tunisia"
+    fr: "Séminaire IoT pour des étudiants en master en Tunisie"
+  text:
+    de: "Wie baut man eine eigene IoT-Firma auf? Mit der Geschichte von „Bobby“ hat Ons Zerai Cangi, Co-Founder von Z&C, an der ENIB in Bizerte online gezeigt, worauf es ankommt: von LPWAN-Technik über eine smarte Olivenfarm bis zur Sicherheit vernetzter Geräte."
+    en: "How do you build your own IoT company? Through the story of “Bobby”, our co-founder Ons Zerai Cangi showed students at ENIB in Bizerte what matters, in an online seminar: from LPWAN technologies and a smart olive farm to keeping connected devices secure."
+    fr: "Comment créer sa propre entreprise IoT ? À travers l'histoire de « Bobby », Ons Zerai Cangi, co-founder de Z&C, a montré l'essentiel aux étudiants de l'ENIB à Bizerte, lors d'un séminaire en ligne : des technologies LPWAN à la sécurité des objets connectés, en passant par une oliveraie intelligente."
+  url: "https://www.linkedin.com/posts/ons-zerai_wireless-lpwan-lora-activity-7538150870891528192-G304"
+
+- date: 2026-12-15
+  type: news
+  home: false
+  title:
+    de: "10.000 Follower auf LinkedIn: Danke!"
+    en: "10,000 followers on LinkedIn: thank you!"
+    fr: "10 000 abonnés sur LinkedIn : merci !"
+  text:
+    de: "Über 10.000 Menschen folgen Ons Zerai Cangi, Co-Founder von Z&C, auf LinkedIn. Danke an alle, die mitlesen, mitreden und ihr Wissen teilen."
+    en: "More than 10,000 people follow our co-founder Ons Zerai Cangi on LinkedIn. Thank you to everyone who reads, comments and shares their knowledge."
+    fr: "Plus de 10 000 personnes suivent Ons Zerai Cangi, co-founder de Z&C, sur LinkedIn. Merci à toutes celles et ceux qui lisent, commentent et partagent leur savoir."
+  url: "https://www.linkedin.com/posts/ons-zerai_networking-linkedin-professionalnetwork-activity-7538558539452317696-oAk6"
+
+- date: 2026-12-28
+  type: workshop
+  title:
+    de: "Zwei Online-Sessions zu LPWAN"
+    en: "Two online sessions on LPWAN"
+    fr: "Deux sessions en ligne sur le LPWAN"
+  text:
+    de: "Gemeinsam mit der Skillbridge Community ISIMG hat Ons Zerai Cangi, Co-Founder von Z&C, LPWAN-Technik in der Praxis gezeigt: LoRa, LoRaWAN und mioty, dazu MQTT und die Anbindung von Gateways. Danke an alle fürs Mitmachen!"
+    en: "Together with Skillbridge Community ISIMG, our co-founder Ons Zerai Cangi explored LPWAN technologies in practice: LoRa, LoRaWAN and mioty, plus MQTT and gateway integration. Thank you to everyone who took part!"
+    fr: "Avec la Skillbridge Community ISIMG, Ons Zerai Cangi, co-founder de Z&C, a présenté les technologies LPWAN et leurs applications : LoRa, LoRaWAN et mioty, ainsi que MQTT et l'intégration de passerelles. Merci à tous les participants !"
+  url: "https://www.linkedin.com/posts/skillbridge-community-isimg-sbc-isimg-b152013aa_lpwan-lorawan-mioty-activity-7543429666393485312-x54j"
+
+- date: 2026-12-03
+  type: video
+  image: /assets/img/news/video-miro-insight.jpg
+  title:
+    de: "Eine IoT-Lösung, zwei Blickwinkel"
+    en: "One IoT solution, different perspectives"
+    fr: "Une solution IoT, plusieurs regards"
+  text:
+    de: "Wer ein IoT-Gerät nutzt, will, dass es einfach läuft. Wer es entwickelt, sorgt dafür. Unsere neue Videoreihe zeigt beide Seiten am Beispiel des miro Insight PoC Kit von Miromico. Hier geht es zum Intro."
+    en: "Users expect an IoT device to just work. Developers make sure it does. Our new video series shows both sides, using the miro Insight PoC Kit from Miromico. Start with the intro."
+    fr: "Côté utilisateur, un objet connecté doit simplement fonctionner. Côté développement, il faut y veiller. Notre nouvelle série vidéo montre les deux, avec le miro Insight PoC Kit de Miromico. Découvrez l'intro."
+  video: "https://www.youtube.com/watch?v=rZ_mE283IgE"
+
+- date: 2026-03-14
+  type: video
+  image: /assets/img/news/video-tagoio.jpg
+  title:
+    de: "Tutorial: Sensordaten live im Dashboard"
+    en: "Tutorial: live sensor data on a dashboard"
+    fr: "Tutoriel : des données de capteurs en direct"
+  text:
+    de: "Schritt für Schritt vom Sensor zum Dashboard: So kommen Daten per Telegram-Splitting (mioty) über den LORIOT-Server zu TagoIO. In gut zehn Minuten erklärt."
+    en: "Step by step from sensor to dashboard: how to send data via telegram splitting (mioty) through the LORIOT server to TagoIO. Explained in under eleven minutes."
+    fr: "Du capteur au tableau de bord, étape par étape : comment envoyer des données par telegram splitting (mioty) vers TagoIO, via le serveur LORIOT. Le tout en moins de onze minutes."
+  video: "https://www.youtube.com/watch?v=9Li_NzJkIEg"

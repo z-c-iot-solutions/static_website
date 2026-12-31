@@ -1,18 +1,18 @@
 {% assign lang = page.lang | default: "de" %}
 {% if lang == "de" %}
   {% assign t_home = "Startseite" %}
+  {% assign t_news = "Aktuelles" %}
   {% assign t_mission = "Mission & Vision" %}
-  {% assign t_community = "Community" %}
   {% assign t_contact = "Kontakt" %}
 {% elsif lang == "fr" %}
   {% assign t_home = "Accueil" %}
+  {% assign t_news = "Actualités" %}
   {% assign t_mission = "Mission & Vision" %}
-  {% assign t_community = "Communauté" %}
   {% assign t_contact = "Contact" %}
 {% else %}
   {% assign t_home = "Home" %}
+  {% assign t_news = "News" %}
   {% assign t_mission = "Mission & Vision" %}
-  {% assign t_community = "Community" %}
   {% assign t_contact = "Contact" %}
 {% endif %}
 
@@ -24,14 +24,14 @@
       <img src="{{ '/assets/img/LOGO-Z&C-iot-solutions-color--.png' | relative_url }}" alt="">
       <span>
         Z&amp;C IoT Solutions
-        <small>mioty · LoRaWAN</small>
+        <small>IoT · LPWAN</small>
       </span>
     </a>
 
     <nav class="primary-nav" aria-label="Primary">
       <a href="/{{ lang }}/" {% if page.url == "/" or page.url == "/de/" or page.url == "/en/" or page.url == "/fr/" %}aria-current="page"{% endif %}>{{ t_home }}</a>
       <a href="/{{ lang }}/mission-vision.html" {% if page.url contains "mission-vision" %}aria-current="page"{% endif %}>{{ t_mission }}</a>
-      <a href="/{{ lang }}/community.html" {% if page.url contains "community" %}aria-current="page"{% endif %}>{{ t_community }}</a>
+      {% if site.data.news.size > 0 %}<a href="/{{ lang }}/news.html" {% if page.url contains "/news" %}aria-current="page"{% endif %}>{{ t_news }}</a>{% endif %}
       <a href="/{{ lang }}/contact.html" {% if page.url contains "contact" %}aria-current="page"{% endif %}>{{ t_contact }}</a>
     </nav>
 

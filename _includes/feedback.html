@@ -1,0 +1,9 @@
+{% comment %} Quotes from _data/feedback.yml, always in their original language {% endcomment %}
+<div class="grid-3" style="margin-top:36px;">
+  {% for q in site.data.feedback %}
+  <figure class="card feedback">
+    <blockquote lang="{{ q.lang | default: "en" }}">“{{ q.text | escape }}”</blockquote>
+    <figcaption>{{ q.name | escape }}<small>{{ q.role | escape }}</small></figcaption>
+  </figure>
+  {% endfor %}
+</div>
