@@ -1,17 +1,18 @@
 # Real feedback in the original words, with the person's permission.
 # Shown on the home page. While this list is empty, the section stays hidden.
+# Hidden for now: remove the "# " in front of the quotes below to show them.
 
-- text: "Thank you Ons for accepting our invitation to moderate this panel discussion. Thank you for doing it with such care!"
-  lang: en
-  name: "Dario Maccarrone"
-  role: "CMO at LORIOT, creator of IoT Sparks"
+# - text: "Thank you Ons for accepting our invitation to moderate this panel discussion. Thank you for doing it with such care!"
+#   lang: en
+#   name: "Dario Maccarrone"
+#   role: "CMO at LORIOT, creator of IoT Sparks"
 
-- text: "You did an amazing job, Ons Zerai. The responsibility and attention to detail that you put into this panel discussion and its moderation is worth a big round of applause. We are so happy to have had you with us this year! Let's keep building!"
-  lang: en
-  name: "IoT Sparks"
-  role: "LinkedIn"
+# - text: "You did an amazing job, Ons Zerai. The responsibility and attention to detail that you put into this panel discussion and its moderation is worth a big round of applause. We are so happy to have had you with us this year! Let's keep building!"
+#   lang: en
+#   name: "IoT Sparks"
+#   role: "LinkedIn"
 
-- text: "Thank you, Ons Zerai for being such a vital part of this year's edition. The attention you put into the preparation and moderation of the panel was so inspiring! We will for sure repeat..."
-  lang: en
-  name: "IoT Sparks"
-  role: "LinkedIn"
+# - text: "Thank you, Ons Zerai for being such a vital part of this year's edition. The attention you put into the preparation and moderation of the panel was so inspiring! We will for sure repeat..."
+#   lang: en
+#   name: "IoT Sparks"
+#   role: "LinkedIn"
