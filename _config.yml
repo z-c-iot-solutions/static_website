@@ -1,7 +1,7 @@
 title: Z&C IoT Solutions
 lang: de
 description: "Demos, workshops and training on IoT and LPWAN technologies, from sensor to cloud."
-url: "https://zc-iotsolutions.com" # fill in once you know your github.io URL, e.g. https://your-username.github.io
+url: "https://www.zc-iotsolutions.com"
 baseurl: "" # fill in with "/your-repo-name" if this is a project site, leave "" for a user/org site
 
 # Community submissions collection — each file in _community/ is one
