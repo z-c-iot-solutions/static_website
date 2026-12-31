@@ -1,7 +1,7 @@
 # Sharing your work
 
-We welcome write-ups from anyone working with mioty, LoRaWAN, or LPWAN more
-broadly — in any field (agriculture, industry, smart cities, environment,
+We welcome write-ups from anyone working with IoT and LPWAN technologies (telegram splitting, LoRaWAN,
+Thread, Matter and more) — in any field (agriculture, industry, smart cities, environment,
 research, and more). Submissions are welcome in **English or French**.
 
 You can submit in whichever way is easiest for you:

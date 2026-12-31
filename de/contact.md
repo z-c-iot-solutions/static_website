@@ -2,21 +2,22 @@
 title: Kontakt
 lang: de
 permalink: /de/contact.html
+summary: "15 Minuten, kostenlos und unverbindlich: Sprechen Sie mit uns über Ihr IoT-Projekt."
 ---
 
 <div class="section">
   <div class="wrap">
-    <span class="eyebrow">Kontakt aufnehmen</span>
-    <h2>Kontakt</h2>
-    <p class="lede">Haben Sie Fragen? Melden Sie sich gerne bei uns.</p>
+    <span class="eyebrow">Kurzer Draht</span>
+    <h2>Funken Sie uns an</h2>
+    <p class="lede">Demo, Workshop oder kniffliges Projekt? Schreiben Sie uns einfach.</p>
 
     <div class="card" style="max-width:560px; margin-top:28px; border-color: var(--brand);">
-      <h3>Kostenloses 15-Minuten-Erstgespräch</h3>
+      <h3>15 Minuten für Ihr Projekt</h3>
       <p>
-        Sprechen wir über Ihr Projekt: ein kostenloses 15-Minuten-Gespräch,
-        online und unverbindlich.
+        Erzählen Sie uns, was Sie vorhaben. Online, kostenlos und
+        unverbindlich.
       </p>
-      <a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Kostenloses%2015-Minuten-Erstgespr%C3%A4ch" style="margin-top:16px;">Jetzt buchen</a>
+      <a class="btn primary" href="mailto:support@zc-iotsolutions.com?subject=Kostenloses%2015-Minuten-Erstgespr%C3%A4ch" style="margin-top:16px;">Gespräch anfragen</a>
     </div>
 
     <ul class="contact-list" style="max-width:560px; margin-top:32px;">
